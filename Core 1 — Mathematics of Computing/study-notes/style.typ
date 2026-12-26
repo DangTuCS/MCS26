@@ -1,16 +1,20 @@
-// Shared look for the Linear Algebra study notes
+// Shared look for the study notes (LA_* = linear algebra, CA_* = calculus)
 #let blue-c = rgb("#1f5fa8")
 #let orange-c = rgb("#b5541c")
 
-#let notes(topic: "", body) = {
+#let notes(topic: "", subject: "Linear Algebra", body) = {
   set page(paper: "a4", margin: (x: 22mm, y: 20mm), numbering: "1 / 1",
     header: context { if counter(page).get().first() > 1 [
       #set text(size: 8.5pt, fill: luma(120))
-      Linear Algebra · #topic #h(1fr) Mathematics of Computing
+      #subject · #topic #h(1fr) Mathematics of Computing
     ] })
   set text(font: ("Helvetica Neue", "Helvetica", "Arial"), size: 10.5pt)
   set par(leading: 0.65em, spacing: 1em)
   show math.equation: set text(size: 1.05em)
+  // calculus notes: extra space between list items, so tall fractions and matrices don't touch
+  let gap = if subject == "Linear Algebra" { auto } else { 1em }
+  set list(spacing: gap)
+  set enum(spacing: gap)
   show math.mat: it => math.display(it)
   show math.vec: it => math.display(it)
   show heading.where(level: 1): it => block(below: 0.8em, text(size: 20pt, weight: "bold", fill: blue-c, it.body))
@@ -62,3 +66,27 @@
   place(line(start: (0pt, oy), end: (w, oy), stroke: 0.5pt + luma(170)))
   place(line(start: (ox, 0pt), end: (ox, h), stroke: 0.5pt + luma(170)))
 }
+
+// ---- plotting helpers for the calculus notes ----
+#let plotfn(f, a, b, scale, origin, color: black, n: 60, thickness: 1.4pt, dash: none) = {
+  for i in range(n) {
+    let x1 = a + (b - a) * i / n; let x2 = a + (b - a) * (i + 1) / n
+    place(line(start: pt((x1, f(x1)), scale, origin), end: pt((x2, f(x2)), scale, origin),
+      stroke: (paint: color, thickness: thickness, dash: dash, cap: "round")))
+  }
+}
+#let dot-at(p, scale, origin, color: black, r: 2.4pt) = {
+  let (x, y) = pt(p, scale, origin)
+  place(dx: x - r, dy: y - r, circle(radius: r, fill: color))
+}
+#let label-at(p, scale, origin, body, color: black, size: 9pt) = {
+  let (x, y) = pt(p, scale, origin)
+  place(dx: x, dy: y, text(fill: color, size: size, body))
+}
+#let ring(rx, ry, scale, origin, color: luma(150)) = {
+  let (x, y) = pt((-rx, ry), scale, origin)
+  place(dx: x, dy: y, ellipse(width: 2 * rx * scale, height: 2 * ry * scale, stroke: 0.7pt + color))
+}
+#let node-at(x, y, body, w: 30pt, fill: rgb("#eef3fa")) = place(dx: x - w / 2, dy: y - 9pt,
+  box(width: w, height: 18pt, radius: 4pt, fill: fill, stroke: 0.7pt + blue-c, align(center + horizon, text(size: 9pt, body))))
+#let mean(body) = [_What this means:_ #body]
